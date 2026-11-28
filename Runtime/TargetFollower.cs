@@ -1,12 +1,11 @@
 using Mwm.Tick;
-using System.Collections;
 using UnityEngine;
 
 public class TargetFollower : MonoBehaviour, ITickable
 {
     [SerializeField] private FixedTickDriver tickDriver;
 
-    public bool IsActive => gameObject.activeInHierarchy;
+    public bool IsActive => isActiveAndEnabled;
 
     public Transform target;
     public float speed = 5f;
@@ -14,7 +13,7 @@ public class TargetFollower : MonoBehaviour, ITickable
     public bool fitRectToTarget = false;
     public Vector3 offset = Vector3.zero;
     private RectTransform rectTransform;
-    private Coroutine resize;
+    private uint resizeVersion;
 
     public void Tick(float deltaTime)
     {
@@ -30,30 +29,25 @@ public class TargetFollower : MonoBehaviour, ITickable
     }
     private void OnEnable()
     {
-        tickDriver?.Scheduler.Register(this);
+        if (tickDriver) tickDriver.Scheduler.Register(this);
         if (target == null) return;
         if (controlTargetActivation) target.gameObject.SetActive(true);
     }
 
-    private IEnumerator Start()
+    private async void Start()
     {
-        yield return new WaitForEndOfFrame();
-        if (target == null) yield break;
+        await Awaitable.EndOfFrameAsync();
+        if (!this || !isActiveAndEnabled || !target) return;
         transform.position = target.position;
         if (fitRectToTarget) FitRectToTarget();
     }
 
     private void OnDisable()
     {
-        if (resize != null) StopCoroutine(resize);
-        resize = null;
+        resizeVersion++;
+        if (tickDriver) tickDriver.Scheduler.Unregister(this);
         if (target == null) return;
         if (controlTargetActivation) target.gameObject.SetActive(false);
-    }
-
-    private void OnDestroy()
-    {
-        tickDriver?.Scheduler.Unregister(this);
     }
 
     public void SetTarget(Transform target)
@@ -61,24 +55,21 @@ public class TargetFollower : MonoBehaviour, ITickable
         this.target = target;
     }
 
-    public void FitRectToTarget()
+    public async void FitRectToTarget()
     {
-        if (!rectTransform || !target || !target.TryGetComponent<RectTransform>(out var targetRect))
+        if (!isActiveAndEnabled || !rectTransform || !target || !target.TryGetComponent<RectTransform>(out var targetRect))
             return;
-        if (resize != null) StopCoroutine(resize);
-        resize = StartCoroutine(Resize(targetRect.rect.size));
-    }
-    private IEnumerator Resize(Vector2 size)
-    {
+        uint version = ++resizeVersion;
+        Vector2 size = targetRect.rect.size;
         const float duration = 0.3f;
         Vector2 initialSize = rectTransform.sizeDelta;
         for (float elapsed = 0; elapsed < duration; elapsed += Time.deltaTime)
         {
             float remaining = 1f - elapsed / duration;
             rectTransform.sizeDelta = Vector2.LerpUnclamped(initialSize, size, 1f - remaining * remaining * remaining);
-            yield return null;
+            await Awaitable.NextFrameAsync();
+            if (!this || version != resizeVersion || !rectTransform) return;
         }
         rectTransform.sizeDelta = size;
-        resize = null;
     }
 }
