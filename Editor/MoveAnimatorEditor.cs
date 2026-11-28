@@ -1,26 +1,32 @@
-using UnityEngine;
+using UnityEditor;
+using UnityEngine.UIElements;
 
-[UnityEditor.CustomEditor(typeof(MoveAnimator))]
-internal sealed class MoveAnimatorEditor : UnityEditor.Editor
+namespace Mwm.Motion.Inspectors
 {
-    public override void OnInspectorGUI()
+    [CustomEditor(typeof(MoveAnimator))]
+    [CanEditMultipleObjects]
+    internal sealed class MoveAnimatorEditor : ComponentInspector
     {
-        DrawDefaultInspector();
+        protected override string Title => "Move Animator";
+        protected override string[] RequiredReferences => new[] { "tickDriver", "moveTransform" };
 
-        MoveAnimator m = (MoveAnimator)target;
-        GUILayout.Space(6);
-        if (GUILayout.Button("Refresh Targets From Children"))
+        protected override void AddActions(VisualElement root)
         {
-            UnityEditor.Undo.RecordObject(m, "Refresh MoveAnimator targets");
-            m.RefreshTargetsFromChildren();
-            UnityEditor.EditorUtility.SetDirty(m);
-        }
-
-        if (GUILayout.Button("Snap To Current Target"))
-        {
-            UnityEditor.Undo.RecordObject(m, "Snap MoveAnimator to target");
-            m.SnapToCurrentTarget();
-            UnityEditor.EditorUtility.SetDirty(m);
+            if (targets.Length != 1) return;
+            var component = (MoveAnimator)target;
+            AddAction(root, "Refresh Targets From Children", () =>
+            {
+                Undo.RecordObject(component, "Refresh MoveAnimator targets");
+                component.RefreshTargetsFromChildren();
+                PrefabUtility.RecordPrefabInstancePropertyModifications(component);
+            }, playMode: false);
+            AddAction(root, "Snap to Current Target", () =>
+            {
+                if (!component.moveTransform) return;
+                Undo.RecordObject(component.moveTransform, "Snap MoveAnimator target");
+                component.SnapToCurrentTarget();
+                PrefabUtility.RecordPrefabInstancePropertyModifications(component.moveTransform);
+            }, playMode: false);
         }
     }
 }
