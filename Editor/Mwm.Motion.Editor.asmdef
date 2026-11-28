@@ -1,0 +1,10 @@
+{
+  "name": "Mwm.Motion.Editor",
+  "references": [
+    "Mwm.Motion",
+    "Mwm.Tick"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ]
+}

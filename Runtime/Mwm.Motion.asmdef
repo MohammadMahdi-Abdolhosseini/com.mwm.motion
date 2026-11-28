@@ -1,0 +1,7 @@
+{
+  "name": "Mwm.Motion",
+  "references": [
+    "Mwm.Tick",
+    "Mwm.Tick.Unity"
+  ]
+}
