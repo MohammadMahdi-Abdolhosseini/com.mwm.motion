@@ -6,7 +6,9 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public class PupilAnimator : MonoBehaviour, ITickable
 {
-    [SerializeField] private FixedTickDriver tickDriver;
+    [SerializeField, Tooltip("Optional scene-local override. Uses GameTick when unassigned.")]
+    private FixedTickDriver tickDriver;
+    private TickScheduler registeredScheduler;
 
     [Serializable]
     public class Pupil
@@ -62,12 +64,16 @@ public class PupilAnimator : MonoBehaviour, ITickable
 
     private void OnEnable()
     {
-        tickDriver?.Scheduler.Register(this);
+        registeredScheduler = tickDriver ? tickDriver.Scheduler : null;
+        if (registeredScheduler != null) registeredScheduler.Register(this);
+        else GameTick.Register(this, priority: TickPriority.Critical);
     }
 
-    private void OnDestroy()
+    private void OnDisable()
     {
-        tickDriver?.Scheduler.Unregister(this);
+        if (registeredScheduler != null) registeredScheduler.Unregister(this);
+        else GameTick.Unregister(this);
+        registeredScheduler = null;
     }
 
     private void OnValidate()

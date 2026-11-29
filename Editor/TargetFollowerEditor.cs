@@ -8,7 +8,7 @@ namespace Mwm.Motion.Inspectors
     internal sealed class TargetFollowerEditor : ComponentInspector
     {
         protected override string Title => "Target Follower";
-        protected override string[] RequiredReferences => new[] { "tickDriver", "target" };
+        protected override string[] RequiredReferences => new[] { "target" };
 
         protected override void AddActions(VisualElement root)
         {

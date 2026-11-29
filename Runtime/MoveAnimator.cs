@@ -5,7 +5,9 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public class MoveAnimator : MonoBehaviour, ITickable
 {
-    [SerializeField] private FixedTickDriver tickDriver;
+    [SerializeField, Tooltip("Optional scene-local override. Uses GameTick when unassigned.")]
+    private FixedTickDriver tickDriver;
+    private TickScheduler registeredScheduler;
 
     public enum MoveType
     {
@@ -47,12 +49,16 @@ public class MoveAnimator : MonoBehaviour, ITickable
 
     private void OnEnable()
     {
-        tickDriver?.Scheduler.Register(this);
+        registeredScheduler = tickDriver ? tickDriver.Scheduler : null;
+        if (registeredScheduler != null) registeredScheduler.Register(this);
+        else GameTick.Register(this, priority: TickPriority.Critical);
     }
 
-    private void OnDestroy()
+    private void OnDisable()
     {
-        tickDriver?.Scheduler.Unregister(this);
+        if (registeredScheduler != null) registeredScheduler.Unregister(this);
+        else GameTick.Unregister(this);
+        registeredScheduler = null;
     }
 
     /// <summary>

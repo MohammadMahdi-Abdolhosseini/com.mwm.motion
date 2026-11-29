@@ -3,7 +3,9 @@ using UnityEngine;
 
 public class TargetFollower : MonoBehaviour, ITickable
 {
-    [SerializeField] private FixedTickDriver tickDriver;
+    [SerializeField, Tooltip("Optional scene-local override. Uses GameTick when unassigned.")]
+    private FixedTickDriver tickDriver;
+    private TickScheduler registeredScheduler;
 
     public bool IsActive => isActiveAndEnabled;
 
@@ -29,7 +31,9 @@ public class TargetFollower : MonoBehaviour, ITickable
     }
     private void OnEnable()
     {
-        if (tickDriver) tickDriver.Scheduler.Register(this);
+        registeredScheduler = tickDriver ? tickDriver.Scheduler : null;
+        if (registeredScheduler != null) registeredScheduler.Register(this);
+        else GameTick.Register(this, priority: TickPriority.Critical);
         if (target == null) return;
         if (controlTargetActivation) target.gameObject.SetActive(true);
     }
@@ -45,7 +49,9 @@ public class TargetFollower : MonoBehaviour, ITickable
     private void OnDisable()
     {
         resizeVersion++;
-        if (tickDriver) tickDriver.Scheduler.Unregister(this);
+        if (registeredScheduler != null) registeredScheduler.Unregister(this);
+        else GameTick.Unregister(this);
+        registeredScheduler = null;
         if (target == null) return;
         if (controlTargetActivation) target.gameObject.SetActive(false);
     }

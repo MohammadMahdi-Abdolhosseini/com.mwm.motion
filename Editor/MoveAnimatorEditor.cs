@@ -8,7 +8,7 @@ namespace Mwm.Motion.Inspectors
     internal sealed class MoveAnimatorEditor : ComponentInspector
     {
         protected override string Title => "Move Animator";
-        protected override string[] RequiredReferences => new[] { "tickDriver", "moveTransform" };
+        protected override string[] RequiredReferences => new[] { "moveTransform" };
 
         protected override void AddActions(VisualElement root)
         {

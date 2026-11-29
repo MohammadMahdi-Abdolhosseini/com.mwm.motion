@@ -8,7 +8,6 @@ namespace Mwm.Motion.Inspectors
     internal sealed class PupilAnimatorEditor : ComponentInspector
     {
         protected override string Title => "Pupil Animator";
-        protected override string[] RequiredReferences => new[] { "tickDriver" };
 
         protected override void AddActions(VisualElement root)
         {

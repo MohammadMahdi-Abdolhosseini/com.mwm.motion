@@ -2,7 +2,7 @@
 
 Unity 6000.0 or newer. Install the package from disk by selecting its package.json.
 
-Install com.mwm.tick 0.1.2. Add a FixedTickDriver to the scene, then assign it to the Tick Driver field on each component. The scene owns the driver and the components unregister when destroyed. TargetFollower uses Unity time for its cubic resize.
+Install com.mwm.tick 0.3.0. Components use the automatic GameTick driver at every fixed step. Assign a FixedTickDriver in the optional Tick Driver field to use a scene-local scheduler. Existing assignments continue to work. Components unregister when disabled. TargetFollower uses Unity time for its cubic resize.
 
 ## Existing games
 
