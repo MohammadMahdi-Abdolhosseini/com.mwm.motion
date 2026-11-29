@@ -1,6 +1,6 @@
 {
   "name": "com.mwm.motion",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "displayName": "MWM Motion",
   "description": "Tick-driven movement, following, and pupil animation.",
   "unity": "6000.0",
