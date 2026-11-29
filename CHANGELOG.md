@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- Add the MIT license for MWM-owned code and documentation.
+
 ## [0.1.2] - 2026-11-29
 
 - Add the package adoption skill and update the integration guidance.
