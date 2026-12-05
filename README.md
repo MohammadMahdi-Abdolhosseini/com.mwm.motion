@@ -11,3 +11,9 @@ The package preserves script GUIDs where available. When replacing existing comp
 ## Verification
 
 Compiled Editor and Windows player source configurations against Unity 6000.0.25f1 and 6000.4.11f1 assemblies. Runtime and game migration checks are pending.
+
+## Adoption guide
+
+When resetting reused motion views, rebind the route or target before enabling them. Use `RefreshTargetsFromChildren` to rescan waypoint children and `FitRectToTarget` when a following UI element also needs resizing.
+
+See the [package skill](.agents/skills/mwm-motion/SKILL.md) for implementation, migration, and verification guidance.
